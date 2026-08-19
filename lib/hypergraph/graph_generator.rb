@@ -106,7 +106,7 @@ module HyperGraph
     def build_nodes
       @lines.each_with_index do |line, index|
         node_id = "node_#{index}"
-        label = line[:display_text].empty? ? "(#{index})" : escape_label(line[:display_text])
+        label = line[:display_text].empty? ? "(#{index})" : wrap_label(escape_label(line[:display_text]))
         
         # Add quantity qualifiers to label
         quantity_qual = line[:qualifiers].find { |q| [:count, :range, :minimum].include?(q[:type]) }
@@ -415,6 +415,26 @@ module HyperGraph
 
     def escape_label(text)
       text.gsub('\\', '\\\\').gsub('"', '\\"').gsub('#', '\\#')
+    end
+
+    # Wrap long labels at word boundaries so a sentence-long item does
+    # not become a metre-wide node. DOT renders \n as a line break.
+    def wrap_label(text, width = 32)
+      return text if text.length <= width
+      lines = []
+      cur = ''
+      text.split(' ').each do |w|
+        if cur.empty?
+          cur = w
+        elsif cur.length + 1 + w.length <= width
+          cur += ' ' + w
+        else
+          lines << cur
+          cur = w
+        end
+      end
+      lines << cur unless cur.empty?
+      lines.join('\n')
     end
   end
 end

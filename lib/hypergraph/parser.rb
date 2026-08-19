@@ -91,8 +91,8 @@ module HyperGraph
         item[:references][:soft] << match[0]
       end
 
-      # Parse Tags #tag
-      item[:text].scan(/#(\w+)/).each do |match|
+      # Parse Tags #tag ([[:word:]] keeps Unicode letters: #Gödel, #blåbær)
+      item[:text].scan(/#([[:word:]]+)/).each do |match|
         item[:tags] << match[0]
       end
 
@@ -102,7 +102,7 @@ module HyperGraph
       display_text.gsub!(/\{([^}]+)\}/, '\1') # Replace substitutions
       display_text.gsub!(/<([^>]+)>/, '') # Remove references
       display_text.gsub!(/\(<[^>]+>\)/, '') # Remove soft references
-      display_text.gsub!(/#\w+/, '') # Remove tags
+      display_text.gsub!(/#[[:word:]]+/, '') # Remove tags
       display_text.gsub!(/(\w+)\s*=\s*([^:]+):/, '') # Remove properties
       display_text.gsub!(/\(color=[^)]+\)/, '') # Remove color properties
       display_text.gsub!(/\(fillcolor=[^)]+\)/, '') # Remove fillcolor properties
