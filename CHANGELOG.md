@@ -2,6 +2,13 @@
 
 All notable changes to HyperGraph will be documented in this file.
 
+## [2.0.1] - 2026-08-19
+
+### Fixed
+- Node labels wrap at word boundaries (32 chars), so wide lists no longer render unreadably wide
+- Tags accept Unicode letters (`#Gödel`, `#blåbær`)
+- No more side files: `_strict.hl` is written only with `--clean`, and the working `.dot` file is deleted after rendering (kept with `--verbose`)
+
 ## [2.0.0] - 2025-01-11
 
 ### Added

@@ -17,7 +17,7 @@ $LOAD_PATH.unshift(lib_path) unless $LOAD_PATH.include?(lib_path)
 require_relative 'lib/hypergraph/parser'
 require_relative 'lib/hypergraph/graph_generator'
 
-VERSION = "2.0.0"
+VERSION = "2.0.1"
 
 class HyperGraphCLI
   def initialize
@@ -299,37 +299,38 @@ class HyperGraphCLI
       return
     end
 
-    # Save clean/strict version
-    if @options[:clean] || !@options[:validate_only]
+    # Save clean/strict version only when asked for (-c)
+    if @options[:clean]
       strict_content = generate_strict_hyperlist(parsed_lines)
       strict_file = get_output_filename(basename, "_strict.hl")
-      
+
       if strict_content != content
         File.write(strict_file, strict_content)
         puts "Clean HyperList saved: #{strict_file}" if @options[:verbose]
       end
-      
-      return if @options[:clean]
+
+      return
     end
 
     # Generate graph
     generator = HyperGraph::GraphGenerator.new(parsed_lines, @options)
     dot_content = generator.generate
 
-    # Save DOT file
+    # Save DOT file (kept only with --verbose; a working file otherwise)
     dot_file = get_output_filename(basename, ".dot")
     File.write(dot_file, dot_content)
     puts "DOT file created: #{dot_file}" if @options[:verbose]
 
     # Generate output based on format
     output_file = @options[:output] || get_output_filename(basename, ".#{@options[:format]}")
-    
+
     case @options[:format]
     when 'html'
       generate_html_output(parsed_lines, output_file)
     else
       generate_graphviz_output(dot_file, output_file, @options[:format])
     end
+    File.delete(dot_file) unless @options[:verbose]
   end
 
   def generate_strict_hyperlist(parsed_lines)
