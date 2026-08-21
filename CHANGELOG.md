@@ -2,6 +2,12 @@
 
 All notable changes to HyperGraph will be documented in this file.
 
+## [2.1.0] - 2026-08-21
+
+### Added
+- Run with no arguments on a terminal and it lists the HyperLists it can find, renders the one you pick, and opens it. The Fe2O3 launcher now lands somewhere useful instead of flashing the help text.
+- Picked lists render left to right, which stays legible and renders far faster than a tall top-down wall.
+
 ## [2.0.1] - 2026-08-19
 
 ### Fixed

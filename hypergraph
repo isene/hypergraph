@@ -17,7 +17,7 @@ $LOAD_PATH.unshift(lib_path) unless $LOAD_PATH.include?(lib_path)
 require_relative 'lib/hypergraph/parser'
 require_relative 'lib/hypergraph/graph_generator'
 
-VERSION = "2.0.1"
+VERSION = "2.1.0"
 
 class HyperGraphCLI
   def initialize
@@ -88,6 +88,7 @@ class HyperGraphCLI
     )
 
     save_config_flag = false
+    dir_given = false
 
     opts.each do |opt, arg|
       case opt
@@ -102,12 +103,16 @@ class HyperGraphCLI
       when '--trans'
         @options[:type] = 'trans'
       when '--down'
+        dir_given = true
         @options[:direction] = 'TB'
       when '--up'
+        dir_given = true
         @options[:direction] = 'BT'
       when '--left'
+        dir_given = true
         @options[:direction] = 'LR'
       when '--right'
+        dir_given = true
         @options[:direction] = 'RL'
       when '--arrow'
         @options[:arrows] = true
@@ -145,11 +150,72 @@ class HyperGraphCLI
     save_config if save_config_flag
 
     @input_file = ARGV[0]
-    
+
+    # No file named: on a terminal offer the lists we can find, so the
+    # suite launcher (and a bare `hypergraph`) lands somewhere useful
+    # instead of printing help at a window that closes.
     if !@input_file && !@options[:interactive]
-      show_help
-      exit 1
+      if $stdout.tty?
+        @input_file = pick_file
+        exit 0 unless @input_file
+        @picked = true
+        # A hierarchy read left to right stays legible, and renders in a
+        # fraction of the time; top-down on a long list is a tall wall.
+        @options[:direction] = 'LR' unless dir_given
+      else
+        show_help
+        exit 1
+      end
     end
+  end
+
+  # Every .hl under the roots hl and scribe already share, newest first.
+  def hyperlist_roots
+    home = Dir.home
+    roots = [Dir.pwd, File.join(home, '.tasks')]
+    [File.join(home, '.config/hl/roots'),
+     File.join(home, '.config/scribe/backlink-roots')].each do |cfg|
+      next unless File.readable?(cfg)
+      File.readlines(cfg).each do |line|
+        l = line.strip
+        next if l.empty? || l.start_with?('#')
+        roots << (l.start_with?('~/') ? File.join(home, l[2..]) : l)
+      end
+    end
+    roots.uniq.select { |r| File.directory?(r) }
+  end
+
+  def find_hyperlists
+    files = []
+    hyperlist_roots.each do |root|
+      Dir.glob(File.join(root, '**', '*.hl')).each do |f|
+        next if f.split(File::SEPARATOR).any? { |p| p.start_with?('.') && p.length > 1 }
+        files << f
+      end
+      break if files.length > 200
+    end
+    files.uniq.sort_by { |f| -File.mtime(f).to_i }.first(20)
+  end
+
+  def pick_file
+    files = find_hyperlists
+    if files.empty?
+      puts "hypergraph: no .hl files found. Name one: hypergraph file.hl"
+      return nil
+    end
+    puts "HyperGraph #{VERSION} — pick a HyperList"
+    puts
+    files.each_with_index do |f, i|
+      dir = File.dirname(f).sub(Dir.home, '~')
+      printf("  %2d  %-28s %s\n", i + 1, File.basename(f), dir)
+    end
+    puts
+    print "Number (Enter for 1, q to quit): "
+    answer = ($stdin.gets || '').strip
+    return nil if answer.downcase.start_with?('q')
+    idx = answer.empty? ? 1 : answer.to_i
+    return nil if idx < 1 || idx > files.length
+    files[idx - 1]
   end
 
   def show_help
@@ -158,6 +224,7 @@ class HyperGraphCLI
       
       USAGE
         hypergraph [OPTIONS] filename.hl
+        hypergraph                      pick from the lists it can find
         
       OPTIONS
         HyperList type:
@@ -331,6 +398,15 @@ class HyperGraphCLI
       generate_graphviz_output(dot_file, output_file, @options[:format])
     end
     File.delete(dot_file) unless @options[:verbose]
+
+    # Picked from the list rather than named on the command line: show
+    # the result and hold the terminal, or the launcher takes the screen
+    # back before anything can be read.
+    if @picked && File.exist?(output_file)
+      system('xdg-open', output_file, out: File::NULL, err: File::NULL)
+      print "\nOpened #{output_file}. Enter to close: "
+      $stdin.gets
+    end
   end
 
   def generate_strict_hyperlist(parsed_lines)

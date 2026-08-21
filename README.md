@@ -57,6 +57,13 @@ chmod +x hypergraph
 
 ## Usage
 
+Run it with no arguments and it offers the HyperLists it can find, then
+renders and opens the one you pick:
+
+```sh
+hypergraph
+```
+
 ### Basic Commands
 
 ```bash
