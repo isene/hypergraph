@@ -1,59 +1,44 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<svg width="200" height="200" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
-  <!-- Background -->
-  <rect x="0" y="0" width="200" height="200" rx="15" fill="#f8f8f8"/>
-  
-  <!-- Graph nodes and connections -->
-  <!-- Root node -->
-  <circle cx="100" cy="40" r="15" fill="#CC342D" stroke="#a02825" stroke-width="2"/>
-  
-  <!-- Level 2 nodes -->
-  <circle cx="50" cy="90" r="12" fill="#4a90e2" stroke="#357abd" stroke-width="2"/>
-  <circle cx="100" cy="90" r="12" fill="#4a90e2" stroke="#357abd" stroke-width="2"/>
-  <circle cx="150" cy="90" r="12" fill="#4a90e2" stroke="#357abd" stroke-width="2"/>
-  
-  <!-- Level 3 nodes -->
-  <circle cx="30" cy="140" r="10" fill="#50c878" stroke="#3da862" stroke-width="2"/>
-  <circle cx="70" cy="140" r="10" fill="#50c878" stroke="#3da862" stroke-width="2"/>
-  <circle cx="100" cy="140" r="10" fill="#50c878" stroke="#3da862" stroke-width="2"/>
-  <circle cx="130" cy="140" r="10" fill="#50c878" stroke="#3da862" stroke-width="2"/>
-  <circle cx="170" cy="140" r="10" fill="#50c878" stroke="#3da862" stroke-width="2"/>
-  
-  <!-- Connections -->
-  <g stroke="#666" stroke-width="2" fill="none">
-    <!-- From root to level 2 -->
-    <path d="M 100,55 L 50,75"/>
-    <path d="M 100,55 L 100,75"/>
-    <path d="M 100,55 L 150,75"/>
-    
-    <!-- From level 2 to level 3 -->
-    <path d="M 45,100 L 30,130"/>
-    <path d="M 55,100 L 70,130"/>
-    
-    <path d="M 100,102 L 100,130"/>
-    
-    <path d="M 145,100 L 130,130"/>
-    <path d="M 155,100 L 170,130"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#1a1a2e"/>
+      <stop offset="100%" style="stop-color:#0a0a14"/>
+    </linearGradient>
+    <linearGradient id="rust" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#f74c00"/>
+      <stop offset="100%" style="stop-color:#b7410e"/>
+    </linearGradient>
+  </defs>
+
+  <circle cx="128" cy="128" r="120" fill="url(#bg)" stroke="url(#rust)" stroke-width="3"/>
+
+  <!-- a HyperList drawn left to right: root, branches, leaves -->
+  <g stroke="url(#rust)" stroke-width="3" fill="none" stroke-linecap="round">
+    <path d="M84 108 C 104 108, 104 68, 124 68"/>
+    <path d="M84 108 C 104 108, 104 108, 124 108"/>
+    <path d="M84 108 C 104 108, 104 148, 124 148"/>
+    <path d="M176 68 C 190 68, 190 48, 200 48"/>
+    <path d="M176 148 C 190 148, 190 168, 200 168"/>
   </g>
-  
-  <!-- HyperList indicators (bullet points) -->
-  <g fill="white" font-family="monospace" font-size="14" font-weight="bold" text-anchor="middle">
-    <text x="100" y="45">●</text>
-    <text x="50" y="95">○</text>
-    <text x="100" y="95">○</text>
-    <text x="150" y="95">○</text>
-    <text x="30" y="145" font-size="12">□</text>
-    <text x="70" y="145" font-size="12">□</text>
-    <text x="100" y="145" font-size="12">□</text>
-    <text x="130" y="145" font-size="12">□</text>
-    <text x="170" y="145" font-size="12">□</text>
+  <g fill="#0a0a14" stroke="#7aa2c0" stroke-width="3">
+    <rect x="34" y="92" width="50" height="32" rx="5"/>
+    <rect x="124" y="52" width="52" height="32" rx="5"/>
+    <rect x="124" y="92" width="52" height="32" rx="5"/>
+    <rect x="124" y="132" width="52" height="32" rx="5"/>
   </g>
-  
-  <!-- Title -->
-  <text x="100" y="180" font-family="Arial, sans-serif" font-size="18" font-weight="bold" fill="#333" text-anchor="middle">HyperGraph</text>
-  
-  <!-- Ruby gem indicator -->
-  <g transform="translate(180, 180) scale(0.3)">
-    <path d="M -20 -10 L 20 -10 L 30 0 L 20 10 L -20 10 L -30 0 Z" fill="#CC342D" opacity="0.7"/>
+  <g fill="#7aa2c0">
+    <circle cx="206" cy="48" r="7"/>
+    <circle cx="206" cy="168" r="7"/>
   </g>
+  <!-- the list's own lines, inside the root box -->
+  <g stroke="#4a8dff" stroke-width="3" stroke-linecap="round">
+    <line x1="43" y1="101" x2="72" y2="101"/>
+    <line x1="49" y1="108" x2="72" y2="108"/>
+    <line x1="49" y1="115" x2="66" y2="115"/>
+  </g>
+
+  <text x="128" y="212" font-family="monospace" font-size="20" font-weight="bold"
+        fill="url(#rust)" text-anchor="middle" letter-spacing="1">hypergraph</text>
+  <text x="128" y="230" font-family="monospace" font-size="8" fill="#888"
+        text-anchor="middle">hyperlist as a graph</text>
 </svg>
